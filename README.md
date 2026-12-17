@@ -1,12 +1,12 @@
 # DAR
 
-Differential Activity Reweighting (DAR) adapts pretrained movement representations for wearable Parkinson's disease severity assessment.
+Differential Activity Reweighting (DAR) for wearable Parkinson's disease severity assessment.
 
 ![DAR framework](assets/framework.png)
 
-## Installation
+## Setup
 
-Python 3.11; PyTorch 2.14.0 (CUDA 13.0 in the evaluated environment).
+Python 3.11, PyTorch 2.14.0 (evaluated with CUDA 13.0).
 
 ```bash
 pip install -r requirements.txt
@@ -14,11 +14,11 @@ git clone https://github.com/OxWearables/ssl-wearables.git
 git -C ssl-wearables checkout 150550ea5d41800229c95e36f88f5bf0d2e7cf04
 ```
 
-Follow the SSL-Wearables dependency and license instructions.
+Follow the upstream dependency and license instructions.
 
 ## Evaluation
 
-Obtain authorized PDWearML Shimmer recordings and severity annotations, and the five fold-specific tensor-only checkpoints (`DAR_fold0.pt`–`DAR_fold4.pt`). See [Releases](https://github.com/zyy410/DAR/releases) for checkpoint availability.
+Requires authorized PDWearML Shimmer recordings and annotations, and five fold-specific tensor-only checkpoints (`DAR_fold0.pt`–`DAR_fold4.pt`; see [Releases](https://github.com/zyy410/DAR/releases) for availability).
 
 ```bash
 python reproduce.py \
@@ -28,15 +28,11 @@ python reproduce.py \
     --device cuda:0
 ```
 
-Right-wrist acceleration (g), 30 Hz, 10-second windows, 50% overlap; WALK, AFC, DRINK, SIT and STAND. Five stratified participant-independent folds (seed 42) are generated locally. Window logits are averaged within activities and then across available activities. Pooled metrics are computed from held-out predictions using the four-grade `Severity_Level` mapping, not independent physician-assessed H&Y grades. No participant-level results are exported.
+Right-wrist acceleration (g), 30 Hz, 10 s, 50% overlap; WALK, AFC, DRINK, SIT and STAND. Five stratified participant-independent folds (seed 42). The script computes pooled held-out metrics using the dataset's four-grade severity mapping, not independent physician-assessed H&Y grades. No participant-level results are exported.
 
 ## Method
 
-- `dar/method.py`: contribution-guided encoder gradient reweighting from a fold-specific linear-probe state.
-- `configs/dar.json`: adaptation parameters.
-- Checkpoints are selected by validation accuracy, with ties resolved by macro-F1, QWK, balanced accuracy, lower MAE and lower NLL.
-
-The evaluation entry point supports checkpoint inference; standalone linear-probe training is not included.
+`dar/method.py` implements contribution-guided encoder gradient reweighting from a fold-specific linear-probe state; parameters are in `configs/dar.json`. Validation accuracy determines checkpoint selection, with ties resolved by macro-F1, QWK, balanced accuracy, lower MAE and lower NLL. The evaluation script supports checkpoint inference, not standalone linear-probe training.
 
 ## Attribution
 
