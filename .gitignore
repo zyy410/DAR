@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.npz
+*.npy
+*.csv
+*.pt
+*.pth
+*.log
+*.zip
+*.parquet
+*.pkl
+.env
+.local/
+outputs/
+weights/
+third_party/
